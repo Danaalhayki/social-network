@@ -1,0 +1,2 @@
+ALTER TABLE messages DROP COLUMN image;
+ALTER TABLE messages DROP COLUMN gif;

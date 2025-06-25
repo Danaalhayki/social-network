@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # Backend service (Go application) - Development mode
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.backend
+    container_name: social-network-backend-dev
+    ports:
+      - "8080:8080"
+    environment:
+      - GIN_MODE=debug
+      - PORT=8080
+    volumes:
+      # Mount source code for development (optional - for hot reload if implemented)
+      - .:/app
+      # Persist SQLite database
+      - backend_data_dev:/root/backend/pkg/db
+      # Persist uploaded images and static files
+      - backend_images_dev:/root/backend/pkg/db/Img
+    networks:
+      - social-network-dev
+    restart: unless-stopped
+
+  # Frontend service (Vue.js with nginx) - Development mode
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile.frontend
+      args:
+        - VITE_API_BASE_URL=http://localhost:8080
+    container_name: social-network-frontend-dev
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - social-network-dev
+    restart: unless-stopped
+
+networks:
+  social-network-dev:
+    driver: bridge
+    name: social-network-dev-net
+
+volumes:
+  # Volume for backend database persistence (development)
+  backend_data_dev:
+    driver: local
+    name: social-network-db-dev
+  
+  # Volume for backend images and static files (development)
+  backend_images_dev:
+    driver: local
+    name: social-network-images-dev

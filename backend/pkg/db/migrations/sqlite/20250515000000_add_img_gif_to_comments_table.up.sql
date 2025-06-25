@@ -1,0 +1,2 @@
+ALTER TABLE comments ADD COLUMN img TEXT;
+ALTER TABLE comments ADD COLUMN gif TEXT; 

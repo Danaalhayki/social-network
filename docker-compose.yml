@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  # Backend service (Go application)
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.backend
+    container_name: social-network-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - GIN_MODE=release
+      - PORT=8080
+    volumes:
+      # Persist SQLite database
+      - backend_data:/root/backend/pkg/db
+      # Persist uploaded images and static files
+      - backend_images:/root/backend/pkg/db/Img
+    networks:
+      - social-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/api/health", "||", "exit", "1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Frontend service (Vue.js with nginx)
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile.frontend
+      args:
+        - VITE_API_BASE_URL=
+        - VITE_WS_URL=
+    container_name: social-network-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - social-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80", "||", "exit", "1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  social-network:
+    driver: bridge
+    name: social-network-net
+
+volumes:
+  # Volume for backend database persistence
+  backend_data:
+    driver: local
+    name: social-network-db
+  
+  # Volume for backend images and static files
+  backend_images:
+    driver: local
+    name: social-network-images

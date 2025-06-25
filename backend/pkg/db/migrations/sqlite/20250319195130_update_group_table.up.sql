@@ -1,0 +1,2 @@
+ALTER TABLE groups ADD COLUMN image TEXT;
+ALTER TABLE groups_posts ADD COLUMN image TEXT;

@@ -1,0 +1,58 @@
+# Use the official Go image as the base image
+FROM golang:1.23-alpine AS builder
+
+# Set the working directory inside the container
+WORKDIR /app
+
+# Install necessary packages for building
+RUN apk add --no-cache gcc musl-dev sqlite-dev
+
+# Copy go.mod and go.sum files
+COPY go.mod go.sum ./
+
+# Download dependencies
+RUN go mod download
+
+# Copy the entire source code
+COPY . .
+
+# Build the Go application
+RUN CGO_ENABLED=1 GOOS=linux go build -a -installsuffix cgo -o main .
+
+# Start a new stage for the final image
+FROM alpine:latest
+
+# Install necessary runtime dependencies
+RUN apk --no-cache add ca-certificates sqlite
+
+# Set the working directory
+WORKDIR /root/
+
+# Copy the binary from the builder stage
+COPY --from=builder /app/main .
+
+# Copy the backend directory structure (for static files, database, etc.)
+COPY --from=builder /app/backend ./backend
+
+# Create necessary directories for the application
+RUN mkdir -p /root/backend/pkg/db/Img/Avatars \
+    /root/backend/pkg/db/Img/ChatMedia \
+    /root/backend/pkg/db/Img/CommentMedia \
+    /root/backend/pkg/db/Img/GroupCommentMedia \
+    /root/backend/pkg/db/Img/GroupPost_img \
+    /root/backend/pkg/db/Img/Group_img \
+    /root/backend/pkg/db/Img/PostMedia \
+    /root/backend/pkg/db/Img/User_Banners
+
+# Set proper permissions for the database directory
+RUN chmod -R 755 /root/backend/pkg/db
+
+# Expose port 8080
+EXPOSE 8080
+
+# Set environment variables
+ENV GIN_MODE=release
+ENV PORT=8080
+
+# Command to run the application
+CMD ["./main"]

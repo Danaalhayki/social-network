@@ -1,0 +1,2 @@
+ALTER TABLE messages ADD COLUMN image TEXT;
+ALTER TABLE messages ADD COLUMN gif TEXT;

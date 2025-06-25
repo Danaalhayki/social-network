@@ -1,0 +1,1 @@
+import{_ as t,c as s,a as o,b as e,M as n,F as c,o as r}from"./index-DovNPSwJ.js";const p={__name:"AboutView",setup(_){return(l,a)=>(r(),s(c,null,[o(n),a[0]||(a[0]=e("div",{class:"page-content"},[e("div",{class:"about"},[e("h1",null,"This is an contact page")])],-1))],64))}},i=t(p,[["__scopeId","data-v-58143840"]]);export{i as default};

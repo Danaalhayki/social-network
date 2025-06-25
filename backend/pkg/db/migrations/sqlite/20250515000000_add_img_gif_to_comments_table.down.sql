@@ -1,0 +1,1 @@
+-- SQLite does not support DROP COLUMN directly. Manual migration needed to remove img/gif columns from comments table if necessary. 

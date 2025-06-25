@@ -1,0 +1,3 @@
+ALTER TABLE group_posts
+ADD COLUMN image TEXT;
+ADD COLUMN gif TEXT;
